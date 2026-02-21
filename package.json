@@ -1,0 +1,42 @@
+{
+  "name": "ginormo",
+  "version": "1.0.0",
+  "description": "Ginormo.js - A surpassing big number library supporting scientific notation, tetration, pentation, hexation, hyperoperators, array notation, fast-growing hierarchy, and Extended Hyper-E notation up to E100#^#100 (Godgahlah).",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "files": [
+    "src/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node test.js",
+    "demo": "node test.js"
+  },
+  "keywords": [
+    "ginormo",
+    "big-number",
+    "large-number",
+    "googology",
+    "tetration",
+    "pentation",
+    "hexation",
+    "hyperoperator",
+    "hyper-e",
+    "fast-growing-hierarchy",
+    "array-notation",
+    "infinity",
+    "math",
+    "googol",
+    "godgahlah"
+  ],
+  "author": "JJ_tmc Multiversal",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JJtmc1234/ginormo"
+  },
+  "dependencies": {
+    "@octokit/rest": "^22.0.1"
+  }
+}
