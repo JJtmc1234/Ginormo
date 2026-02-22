@@ -525,8 +525,8 @@ class Number {
       return Number.fromComponents(this.sign * other.sign, Infinity, Infinity);
     }
 
-    // For very large numbers, multiplication barely changes the result
-    if (this.layer + other.layer >= 2) {
+    // Only use absorption shortcut for truly huge layers (>=2), not layer-1 logs
+    if (this.layer >= 2 || other.layer >= 2) {
       const absA = this.absoluteValue();
       const absB = other.absoluteValue();
       const bigger = absA.greaterThan(absB) ? absA : absB;
@@ -564,7 +564,8 @@ class Number {
     if (!other.isFinite()) return Number.zero();
 
     // For very large numbers, division barely changes the result
-    if (this.layer + other.layer >= 2) {
+    // Only use absorption shortcut for truly huge layers (>=2), not layer-1 logs
+    if (this.layer >= 2 || other.layer >= 2) {
       const absA = this.absoluteValue();
       const absB = other.absoluteValue();
 
@@ -681,12 +682,9 @@ class Number {
   }
 
   exponential() {
+    // e^x = 10^(x * log10(e)); preserve sign so x<0 returns (0,1)
     const logResult = this.multiply(new Number(Math.LOG10E));
-    return Number.fromComponents(
-      1,
-      logResult.layer + 1,
-      logResult.layer === 0 ? logResult.mag : logResult.mag
-    );
+    return Number.pow10(logResult);
   }
 
   // Short aliases

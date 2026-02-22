@@ -69,8 +69,14 @@ class ArrayNotation {
 
     this.entries = text
       .split(",")
-      .map(piece => parseFloat(piece.trim()))
-      .filter(value => !isNaN(value));
+      .map(piece => {
+        const trimmed = piece.trim();
+        const value = parseFloat(trimmed);
+        if (!Number.isFinite(value)) {
+          throw new Error("Invalid ArrayNotation entry: " + trimmed);
+        }
+        return value;
+      });
   }
 
 
