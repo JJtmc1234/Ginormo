@@ -40,7 +40,9 @@ class HyperEExpression {
 
     if (typeof value === "number" || value instanceof GNumber) {
       const numberValue = GNumber.from(value);
-      this.arguments = [numberValue.toNumber() || 0];
+      const n = numberValue.toNumber();
+      // Never silently collapse huge/NaN to 0
+      this.arguments = [Number.isFinite(n) ? n : numberValue.mag];
       this.hyperionCounts = [];
       return;
     }
@@ -80,8 +82,10 @@ class HyperEExpression {
       const parts = remaining.split("#^#");
 
       if (parts.length === 2) {
-        const leftValue = parseFloat(parts[0]) || 100;
-        const rightValue = parseFloat(parts[1]) || 100;
+        const L = parseFloat(parts[0]);
+        const R = parseFloat(parts[1]);
+        const leftValue  = Number.isFinite(L) ? L : 100;
+        const rightValue = Number.isFinite(R) ? R : 100;
         this.expandMetaHyperion(leftValue, rightValue);
         return;
       }
@@ -110,6 +114,9 @@ class HyperEExpression {
         position++;
       }
     }
+
+    // Enforce: (num (#... num)*) => separators must be args-1
+    if (this.hyperionCounts.length !== Math.max(0, this.arguments.length - 1)) throw new Error("Malformed Hyper-E");
   }
 
   tokenize(text) {
@@ -148,7 +155,9 @@ class HyperEExpression {
           position++;
         }
 
-        tokens.push({ type: "number", value: parseFloat(numberText) });
+        const v = parseFloat(numberText);
+        if (!Number.isFinite(v)) throw new Error("Invalid number in Hyper-E");
+        tokens.push({ type: "number", value: v });
         continue;
       }
 
@@ -159,14 +168,14 @@ class HyperEExpression {
     return tokens;
   }
 
-  expandMetaHyperion(argumentValue, hyperionCount) {
-    // E100#^#100 means E100 followed by 100 #'s and then 100
-    // which is E100###...###100 with hyperionCount #'s
-    this.arguments = [argumentValue, argumentValue];
-    this.hyperionCounts = [hyperionCount];
+  expandMetaHyperion(leftValue, rightValue) {
+    // E100#^#100 means: E100 followed by (100 '#') then 100
+    const h = Math.max(0, Math.trunc(rightValue)); // '#' count must be a nonnegative int
+    this.arguments = [leftValue, rightValue];      // RHS is the final argument
+    this.hyperionCounts = [h];
     this.isMetaHyperion = true;
-    this.metaHyperionArg = argumentValue;
-    this.metaHyperionCount = hyperionCount;
+    this.metaHyperionArg = leftValue;
+    this.metaHyperionCount = h;
   }
 
 
@@ -216,7 +225,7 @@ class HyperEExpression {
 
     // Rule 1: single argument means b^x
     if (current.arguments.length === 1) {
-      return new GNumber(Math.pow(current.base, current.arguments[0]));
+      return new GNumber(current.base).power(new GNumber(current.arguments[0]));
     }
 
     return current.toGinormoNumber();
@@ -285,7 +294,7 @@ class HyperEExpression {
     if (this.arguments.length === 0) return GNumber.zero();
 
     if (this.arguments.length === 1) {
-      return new GNumber(Math.pow(this.base, this.arguments[0]));
+      return new GNumber(this.base).power(new GNumber(this.arguments[0]));
     }
 
     // For 2-entry expressions with single hyperion: iterate base^x
@@ -323,6 +332,9 @@ class HyperEExpression {
     copy.base = this.base;
     copy.arguments = [...this.arguments];
     copy.hyperionCounts = [...this.hyperionCounts];
+    copy.isMetaHyperion = this.isMetaHyperion;
+    copy.metaHyperionArg = this.metaHyperionArg;
+    copy.metaHyperionCount = this.metaHyperionCount;
     return copy;
   }
 
@@ -340,7 +352,7 @@ class HyperEExpression {
       text += this.arguments[i];
 
       if (i < this.hyperionCounts.length) {
-        text += "#".repeat(this.hyperionCounts[i]);
+        text += "#".repeat(Math.max(0, Math.trunc(this.hyperionCounts[i] || 0)));
       }
     }
 

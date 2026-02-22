@@ -95,8 +95,8 @@ declare class HyperEExpression {
   static create(base: number, ...args: number[]): HyperEExpression;
   static withHyperions(args: number[], hyperionCounts: number[], base?: number): HyperEExpression;
 
-  evaluate(maxSteps?: number): HyperEExpression;
-  applyOneStep(): boolean;
+  evaluate(maxSteps?: number): GNumber;
+  applyOneStep(): HyperEExpression;
   toGinormoNumber(): GNumber;
   clone(): HyperEExpression;
   toString(): string;
@@ -123,8 +123,8 @@ declare class ArrayNotation {
 
   length(): number;
   get(index: number): number;
-  evaluate(maxSteps?: number): ArrayNotation;
-  applyOneStep(): boolean;
+  evaluate(maxSteps?: number): GNumber;
+  applyOneStep(): ArrayNotation;
   toGinormoNumber(): GNumber;
   clone(): ArrayNotation;
   toString(): string;
@@ -170,7 +170,7 @@ declare class FGH {
   ordinal: Ordinal;
   n: number;
 
-  constructor(ordinal: Ordinal, n: number);
+  constructor(ordinal: Ordinal | string | number, n?: number);
 
   static parseOrdinal(text: string): Ordinal;
 

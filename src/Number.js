@@ -194,23 +194,16 @@ class Number {
       return this;
     }
 
-    // Push up to layer 1 if magnitude exceeds float max
-    if (this.layer === 0 && this.mag < MAX_FLOAT) {
-      const logValue = Math.log10(this.mag);
-      if (logValue >= MAX_LOG10) {
-        this.layer = 1;
-        this.mag = logValue;
-      }
-      return this;
-    }
+    // If layer 0 and representable as JS float, keep it
+    if (this.layer === 0 && this.mag < MAX_FLOAT) return this;
 
     if (this.layer === 0) {
       this.layer = 1;
       this.mag = Math.log10(this.mag);
     }
 
-    // Keep pushing up layers while magnitude is too large
-    while (this.mag >= MAX_FLOAT && this.layer < MAX_LAYERS) {
+    // For layer>=1, mag is log10-space; compare against MAX_LOG10 (not MAX_FLOAT)
+    while (this.mag >= MAX_LOG10 && this.layer < MAX_LAYERS) {
       this.layer++;
       this.mag = Math.log10(this.mag);
     }
@@ -247,6 +240,21 @@ class Number {
     result.layer = layer;
     result.mag = magnitude;
     return result.normalize();
+  }
+
+  // Safe 10^x for layered x (minimal, required by power() fix)
+  static pow10(x) {
+    x = Number.from(x);
+    if (x.isNaN()) return Number.nan();
+    if (!x.isFinite()) return x.sign > 0 ? Number.positiveInfinity() : Number.zero();
+
+    if (x.layer === 0) {
+      const v = x.sign * x.mag;
+      if (v <= MAX_LOG10) return new Number(Math.pow(10, v));
+      return Number.fromComponents(1, 1, v);
+    }
+    // 10^( (layer>=1) ) => increment layer
+    return Number.fromComponents(1, x.layer + 1, x.mag);
   }
 
   static from(value) {
@@ -602,6 +610,8 @@ class Number {
     return new Number(this);
   }
 
+  abs() { return this.absoluteValue(); }
+
   // Short aliases for arithmetic
   sub(other) { return this.subtract(other); }
   mul(other) { return this.multiply(other); }
@@ -627,7 +637,8 @@ class Number {
       return Number.zero();
     }
 
-    const exponentValue = exponent.toNumber();
+    // Only use JS number exponent when exponent is truly small/finite at layer 0
+    const exponentValue = (exponent.layer === 0) ? exponent.toNumber() : NaN;
 
     // Try direct computation for small values
     if (this.layer === 0 && exponent.layer === 0) {
@@ -637,24 +648,11 @@ class Number {
       }
     }
 
-    // Use logarithmic exponentiation: log(a^b) = b * log(a)
-    const logBase = this.layer === 0 ? Math.log10(this.mag) : this.mag;
-    const logResult = logBase * exponentValue;
+    // General case: a^b = 10^( b * log10(a) ) without collapsing b to JS number
+    const logBase = this.logarithm10();               // Number
+    const logResult = logBase.multiply(exponent);     // Number
 
-    if (!isFinite(logResult)) {
-      if (logResult > 0) return Number.positiveInfinity();
-      return Number.zero();
-    }
-
-    if (logResult >= MAX_FLOAT) {
-      return Number.fromComponents(1, 2, Math.log10(logResult));
-    }
-
-    if (logResult >= MAX_LOG10) {
-      return Number.fromComponents(1, Math.max(this.layer, 1) + 1, Math.log10(logResult));
-    }
-
-    return Number.fromComponents(1, Math.max(this.layer, 1), logResult);
+    return Number.pow10(logResult);
   }
 
   squareRoot() {

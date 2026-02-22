@@ -150,7 +150,7 @@ const gugold = new HyperEExpression("E100##100");    // E100##100
 const throogol = new HyperEExpression("E100###100"); // E100###100
 const godgahlah = new HyperEExpression("E100#^#100"); // E100#^#100
 
-gugold.evaluate()       // Evaluate to a Number (with step limit)
+gugold.evaluate()       // Evaluate to a GNumber (with step limit)
 gugold.toGinormoNumber() // Convert to Number
 gugold.toString()       // "E100##100"
 gugold.compareTo(grangol) // 1 (gugold > grangol)
@@ -175,7 +175,7 @@ Bowers-style linear array notation for up to 5 entries:
 const arr = new ArrayNotation([3, 3, 2]);  // {3, 3, 2} = 3↑↑3 = 7625597484987
 const arr2 = ArrayNotation.of(3, 3, 3);   // {3, 3, 3} = 3↑↑↑3
 
-arr.evaluate()        // Evaluate to a Number
+arr.evaluate()        // Evaluate to a GNumber
 arr.toGinormoNumber() // Convert to Number
 arr.toString()        // "{3, 3, 2}"
 arr.length()          // 3

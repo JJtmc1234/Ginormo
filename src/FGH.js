@@ -317,7 +317,7 @@ class FGH {
     // f_k(n) for small finite k
     if (alpha.isFiniteOrdinal()) {
       if (alpha.value === 1) return new GNumber(n * 2);
-      if (alpha.value === 2) return new GNumber(n * Math.pow(2, n));
+      if (alpha.value === 2) return new GNumber(n).mul(new GNumber(2).power(new GNumber(n)));
       if (alpha.value === 3) return new GNumber(2).tetrate(new GNumber(n));
 
       if (alpha.value >= 4) {

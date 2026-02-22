@@ -40,7 +40,12 @@ class ArrayNotation {
 
     if (Array.isArray(entries)) {
       this.entries = entries.map(
-        entry => typeof entry === "number" ? entry : GNumber.from(entry).toNumber()
+        entry => {
+          if (typeof entry === "number") return entry;
+          const n = GNumber.from(entry).toNumber();
+          if (!Number.isFinite(n)) throw new Error("ArrayNotation entry too large for JS number (store GNumber instead)");
+          return n;
+        }
       );
       return;
     }
@@ -155,7 +160,7 @@ class ArrayNotation {
     // {a, b, c} = {a, {a, b-1, c}, c-1}
     const innerArray = new ArrayNotation([a, b - 1, c]);
     const innerResult = innerArray.evaluate();
-    const innerValue = innerResult.toNumber();
+    const innerValue = (innerResult.layer === 0) ? innerResult.toNumber() : Infinity;
 
     if (isFinite(innerValue)) {
       return new ArrayNotation([a, innerValue, c - 1]);
@@ -170,7 +175,7 @@ class ArrayNotation {
     // {a, b, c, d} = {a, {a, b-1, c, d}, c, d-1}
     const innerArray = new ArrayNotation([a, b - 1, c, d]);
     const innerResult = innerArray.evaluate();
-    const innerValue = innerResult.toNumber();
+    const innerValue = (innerResult.layer === 0) ? innerResult.toNumber() : Infinity;
 
     if (isFinite(innerValue)) {
       return new ArrayNotation([a, innerValue, c, d - 1]);
@@ -184,7 +189,7 @@ class ArrayNotation {
     // {a, b, c, d, e} = {a, {a, b-1, c, d, e}, c, d, e-1}
     const innerArray = new ArrayNotation([a, b - 1, c, d, e]);
     const innerResult = innerArray.evaluate();
-    const innerValue = innerResult.toNumber();
+    const innerValue = (innerResult.layer === 0) ? innerResult.toNumber() : Infinity;
 
     if (isFinite(innerValue)) {
       return new ArrayNotation([a, innerValue, c, d, e - 1]);
